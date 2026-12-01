@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Red Door Homes 3D home walkthrough</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="view" tabindex="0" aria-label="3D view of the house"></canvas>
+
+  <header id="bar">
+    <div class="plate brand"><img src="assets/brand/red-door-homes-logo.png" alt="Red Door Homes" width="286" height="100">
+      <div class="plan"><strong>Three-bedroom ranch</strong>
+        <dl class="spec"><div><dt>Bedrooms</dt><dd>3</dd></div><div><dt>Bath</dt><dd>2</dd></div><div><dt>Stories</dt><dd>1</dd></div><div><dt>Car garage</dt><dd>2</dd></div></dl></div></div>
+    <div class="plate seg" id="modeSeg" role="group" aria-label="Camera mode">
+      <button type="button" data-mode="walk">Walk</button><button type="button" data-mode="orbit">Orbit</button><button type="button" data-mode="top">Top view</button>
+    </div>
+    <label class="plate sw big"><input type="checkbox" id="furn" checked><span class="track"><span class="knob"></span></span><span>Show furniture</span></label>
+    <label class="plate sw big" id="roofSw"><input type="checkbox" id="roof" checked><span class="track"><span class="knob"></span></span><span>Roof</span></label>
+    <span class="grow"></span>
+    <div class="plate tools">
+      <button type="button" id="resetView">Reset view</button>
+      <button type="button" id="fs" aria-pressed="false">Full screen</button>
+    </div>
+    <button type="button" id="panelBtn" class="primary solo" aria-expanded="true" aria-controls="panel">Customize</button>
+  </header>
+
+  <aside id="panel" class="plate" aria-label="Customize">
+    <div class="panelhead">
+      <header><strong>Customize</strong>
+        <button type="button" id="panelClose" aria-label="Close the customize panel">Close</button></header>
+    <div id="tabs" class="tabs" role="group" aria-label="What to change">
+      <button type="button" data-tab="walls">Colours</button>
+      <button type="button" data-tab="floors">Floors</button>
+      <button type="button" data-tab="light">Lighting</button>
+      <button type="button" data-tab="furniture">Furniture</button>
+      <button type="button" data-tab="camera">Camera</button>
+      <button type="button" data-tab="save">Save</button>
+    </div>
+    </div>
+
+    <section data-tab="walls">
+      <div class="row"><span class="lab">Change the colour of</span><div id="wallTarget"></div></div>
+      <div class="row inline"><span class="lab">Pick any colour</span><input type="color" id="wallPick" aria-label="Pick any colour"></div>
+      <div id="swatches"></div>
+    </section>
+
+    <section data-tab="floors" hidden>
+      <div class="row"><span class="lab">Room</span><div id="floorRoom"></div></div>
+      <div class="row"><span class="lab">Finish</span><div id="floorType"></div></div>
+      <label class="row">Plank or tile size <output id="floorScaleOut"></output><input type="range" id="floorScale" min="0.5" max="2" step="0.05"></label>
+      <label class="row">Turn pattern <output id="floorRotOut"></output><input type="range" id="floorRot" min="0" max="90" step="15"></label>
+      <label class="row">Gloss <output id="floorGlossOut"></output><input type="range" id="floorGloss" min="0" max="95" step="1"></label>
+      <div class="row inline"><span class="lab">Tint</span><input type="color" id="floorTint" aria-label="Tint the floor finish"></div>
+      <button type="button" id="floorAll">Use this floor in every room</button>
+    </section>
+
+    <section data-tab="light" hidden>
+      <div class="seg" id="lightSeg" role="group" aria-label="Lighting preset">
+        <button type="button" data-preset="day">Daylight</button><button type="button" data-preset="evening">Warm evening</button><button type="button" data-preset="night">Night</button>
+      </div>
+      <label class="row">Sun direction <output id="sunAzOut"></output><input type="range" id="sunAz" min="0" max="359" step="1"></label>
+      <label class="sw"><input type="checkbox" id="shadows"><span class="track"><span class="knob"></span></span><span>Shadows</span></label>
+    </section>
+
+    <section data-tab="furniture" hidden>
+      <label class="sw"><input type="checkbox" id="furn2" checked><span class="track"><span class="knob"></span></span><span>Show furniture</span></label>
+      <p class="note">Hides sofas, beds, tables, rugs, curtains and pictures. Cabinets, appliances, bathroom fittings, doors and windows stay.</p>
+      <div class="row"><span class="lab">Colour of</span><div id="fabTarget"></div></div>
+      <div class="row inline"><span class="lab">Pick any colour</span><input type="color" id="fabPick" aria-label="Pick any fabric colour"></div>
+      <div id="fabSwatches"></div>
+    </section>
+
+    <section data-tab="camera" hidden>
+      <label class="row">Field of view <output id="fovOut"></output><input type="range" id="fov" min="40" max="110" step="1"></label>
+      <label class="row">Eye height <output id="eyeOut"></output><input type="range" id="eye" min="1.2" max="2.2" step="0.01"></label>
+      <label class="row">Walking speed <output id="walkOut"></output><input type="range" id="walk" min="0.5" max="3" step="0.1"></label>
+      <label class="row">Running speed <output id="runOut"></output><input type="range" id="run" min="2" max="8" step="0.1"></label>
+      <label class="row">Mouse sensitivity <output id="sensOut"></output><input type="range" id="sens" min="0.2" max="3" step="0.05"></label>
+    </section>
+
+    <section data-tab="save" hidden>
+      <div class="stack">
+        <button type="button" id="saveBtn" class="primary">Save this look</button>
+        <button type="button" id="restoreBtn">Restore saved look</button>
+        <button type="button" id="resetMats">Reset colours and finishes</button>
+        <button type="button" id="resetCam">Reset camera</button>
+        <button type="button" id="resetFurn">Reset furniture and doors</button>
+      </div>
+    </section>
+  </aside>
+
+  <footer id="dock">
+    <svg id="keyplan" class="plate" role="img" aria-label="Key plan. Click a room to go there."></svg>
+    <div class="plate dockmain">
+      <div id="rooms" class="chips" role="group" aria-label="Go to a room"></div>
+      <p id="hint"><strong id="modeName"></strong> <span id="hintText"></span> <button type="button" id="lockBtn" hidden>Lock mouse to look</button></p>
+    </div>
+  </footer>
+
+  <div id="enter" hidden>
+    <button type="button" id="enterBtn" class="primary">Step inside</button>
+    <p>Walk up the front path and in through the front door.</p>
+  </div>
+  <div id="tour" class="plate" hidden>Walking you in. Press any arrow key to take over.</div>
+  <button type="button" id="exitClean" class="plate solo" hidden>Exit full screen</button>
+  <div id="pad" aria-label="Move">
+    <button type="button" data-key="fwd" aria-label="Forward">▲</button><button type="button" data-key="left" aria-label="Left">◀</button>
+    <button type="button" data-key="back" aria-label="Back">▼</button><button type="button" data-key="right" aria-label="Right">▶</button>
+  </div>
+  <div id="toasts" aria-live="polite"></div>
+  <div id="loading"><div><img src="assets/brand/red-door-homes-logo.png" alt="Red Door Homes" width="286" height="100"><div class="track"><i id="loadBar"></i></div><p id="loadText">Starting</p></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/house-data.js"></script>
+<script src="js/collision.js"></script>
+<script src="js/batcher.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/furniture-registry.js"></script>
+<script src="js/furniture-pack.js"></script>
+<script src="js/materials.js"></script>
+<script src="js/house-builder.js"></script>
+<script src="js/site-builder.js"></script>
+<script src="js/interior-builder.js"></script>
+<script src="js/doors.js"></script>
+<script src="js/furniture-manager.js"></script>
+<script src="js/lighting.js"></script>
+<script src="js/camera-controller.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/scene-manager.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
